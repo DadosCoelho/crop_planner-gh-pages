@@ -8,6 +8,7 @@ a = Analysis(
         ('index.html', '.'),
         ('style.css', '.'),
         ('config.json', '.'),
+        ('favicon.ico', '.'),
         ('scripts', 'scripts'),
         ('images', 'images'),
         ('vendor', 'vendor'),
@@ -42,5 +43,5 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=None,
+    icon='favicon.ico',
 )

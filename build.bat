@@ -66,7 +66,24 @@ echo [OK] Dependencias instaladas!
 echo.
 
 REM ---------------------------------------------------------
-REM 4) Gerar executavel com PyInstaller
+REM 4) Converter favicon.png para favicon.ico
+REM ---------------------------------------------------------
+echo [INFO] Encerrando instancias anteriores do executavel...
+taskkill /F /IM CropPlanner.exe >nul 2>&1
+echo.
+echo [INFO] Gerando favicon.ico...
+python -c "from PIL import Image; img = Image.open('images/favicon.png'); img.save('favicon.ico', format='ICO', sizes=[(16,16),(32,32),(48,48),(64,64),(128,128),(256,256)])"
+if %ERRORLEVEL% NEQ 0 (
+    color 0C
+    echo [ERRO] Falha ao gerar favicon.ico!
+    pause
+    exit /b 1
+)
+echo [OK] favicon.ico gerado!
+echo.
+
+REM ---------------------------------------------------------
+REM 5) Gerar executavel com PyInstaller
 REM ---------------------------------------------------------
 echo [INFO] Gerando executavel...
 pyinstaller CropPlanner.spec --clean --noconfirm
