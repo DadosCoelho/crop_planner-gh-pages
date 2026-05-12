@@ -1,3 +1,26 @@
 utils/data/*
 *.pyo
 *.pyc
+__pycache__/
+
+# Ambiente virtual Python
+venv/
+.venv/
+env/
+
+# Build do PyInstaller
+build/
+dist/
+*.spec.bak
+
+# Vendor (gerado automaticamente pelo start.bat / build.bat)
+# Remova esta linha se quiser versionar os arquivos vendor
+# vendor/
+
+# VS Code
+.vscode/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
