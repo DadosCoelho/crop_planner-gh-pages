@@ -1,0 +1,718 @@
+{
+  "plans": [
+    {
+      "farm": {
+        "57": [
+          {
+            "crop": "fairy_rose",
+            "amount": 2
+          },
+          {
+            "crop": "yam",
+            "amount": 2
+          },
+          {
+            "crop": "artichoke",
+            "amount": 2
+          },
+          {
+            "crop": "sunflower",
+            "amount": 2
+          },
+          {
+            "crop": "amaranth",
+            "amount": 2
+          },
+          {
+            "crop": "beet",
+            "amount": 2
+          },
+          {
+            "crop": "bok_choy",
+            "amount": 2
+          },
+          {
+            "crop": "wheat",
+            "amount": 2
+          }
+        ],
+        "58": [
+          {
+            "crop": "fairy_rose",
+            "amount": 2
+          },
+          {
+            "crop": "yam",
+            "amount": 2
+          },
+          {
+            "crop": "artichoke",
+            "amount": 2
+          },
+          {
+            "crop": "sunflower",
+            "amount": 2
+          },
+          {
+            "crop": "amaranth",
+            "amount": 2
+          },
+          {
+            "crop": "beet",
+            "amount": 2
+          },
+          {
+            "crop": "bok_choy",
+            "amount": 2
+          },
+          {
+            "crop": "wheat",
+            "amount": 2
+          }
+        ],
+        "59": [
+          {
+            "crop": "fairy_rose",
+            "amount": 2
+          },
+          {
+            "crop": "yam",
+            "amount": 2
+          },
+          {
+            "crop": "artichoke",
+            "amount": 2
+          },
+          {
+            "crop": "sunflower",
+            "amount": 2
+          },
+          {
+            "crop": "amaranth",
+            "amount": 2
+          },
+          {
+            "crop": "beet",
+            "amount": 2
+          },
+          {
+            "crop": "bok_choy",
+            "amount": 2
+          },
+          {
+            "crop": "wheat",
+            "amount": 2
+          }
+        ],
+        "60": [
+          {
+            "crop": "fairy_rose",
+            "amount": 2
+          },
+          {
+            "crop": "yam",
+            "amount": 2
+          },
+          {
+            "crop": "artichoke",
+            "amount": 2
+          },
+          {
+            "crop": "sunflower",
+            "amount": 2
+          },
+          {
+            "crop": "amaranth",
+            "amount": 2
+          },
+          {
+            "crop": "beet",
+            "amount": 2
+          },
+          {
+            "crop": "bok_choy",
+            "amount": 2
+          },
+          {
+            "crop": "wheat",
+            "amount": 2
+          }
+        ],
+        "61": [
+          {
+            "crop": "fairy_rose",
+            "amount": 2
+          },
+          {
+            "crop": "yam",
+            "amount": 2
+          },
+          {
+            "crop": "artichoke",
+            "amount": 2
+          },
+          {
+            "crop": "sunflower",
+            "amount": 2
+          },
+          {
+            "crop": "amaranth",
+            "amount": 2
+          },
+          {
+            "crop": "beet",
+            "amount": 2
+          },
+          {
+            "crop": "bok_choy",
+            "amount": 2
+          },
+          {
+            "crop": "wheat",
+            "amount": 2
+          }
+        ],
+        "62": [
+          {
+            "crop": "fairy_rose",
+            "amount": 2
+          },
+          {
+            "crop": "yam",
+            "amount": 2
+          },
+          {
+            "crop": "artichoke",
+            "amount": 2
+          },
+          {
+            "crop": "sunflower",
+            "amount": 2
+          },
+          {
+            "crop": "amaranth",
+            "amount": 2
+          },
+          {
+            "crop": "beet",
+            "amount": 2
+          },
+          {
+            "crop": "bok_choy",
+            "amount": 2
+          },
+          {
+            "crop": "wheat",
+            "amount": 2
+          }
+        ],
+        "63": [
+          {
+            "crop": "fairy_rose",
+            "amount": 2
+          },
+          {
+            "crop": "yam",
+            "amount": 2
+          },
+          {
+            "crop": "artichoke",
+            "amount": 2
+          },
+          {
+            "crop": "sunflower",
+            "amount": 2
+          },
+          {
+            "crop": "amaranth",
+            "amount": 2
+          },
+          {
+            "crop": "beet",
+            "amount": 2
+          },
+          {
+            "crop": "bok_choy",
+            "amount": 2
+          },
+          {
+            "crop": "wheat",
+            "amount": 2
+          }
+        ],
+        "64": [
+          {
+            "crop": "fairy_rose",
+            "amount": 2
+          },
+          {
+            "crop": "yam",
+            "amount": 2
+          },
+          {
+            "crop": "artichoke",
+            "amount": 2
+          },
+          {
+            "crop": "sunflower",
+            "amount": 2
+          },
+          {
+            "crop": "amaranth",
+            "amount": 2
+          },
+          {
+            "crop": "beet",
+            "amount": 2
+          },
+          {
+            "crop": "bok_choy",
+            "amount": 1
+          },
+          {
+            "crop": "wheat",
+            "amount": 1
+          }
+        ],
+        "65": [
+          {
+            "crop": "fairy_rose",
+            "amount": 2
+          },
+          {
+            "crop": "yam",
+            "amount": 2
+          },
+          {
+            "crop": "artichoke",
+            "amount": 2
+          },
+          {
+            "crop": "sunflower",
+            "amount": 2
+          },
+          {
+            "crop": "amaranth",
+            "amount": 2
+          },
+          {
+            "crop": "beet",
+            "amount": 2
+          },
+          {
+            "crop": "bok_choy",
+            "amount": 1
+          },
+          {
+            "crop": "wheat",
+            "amount": 1
+          }
+        ],
+        "66": [
+          {
+            "crop": "fairy_rose",
+            "amount": 2
+          },
+          {
+            "crop": "yam",
+            "amount": 2
+          },
+          {
+            "crop": "artichoke",
+            "amount": 2
+          },
+          {
+            "crop": "sunflower",
+            "amount": 2
+          },
+          {
+            "crop": "amaranth",
+            "amount": 2
+          },
+          {
+            "crop": "beet",
+            "amount": 1
+          },
+          {
+            "crop": "bok_choy",
+            "amount": 1
+          },
+          {
+            "crop": "wheat",
+            "amount": 1
+          }
+        ],
+        "67": [
+          {
+            "crop": "fairy_rose",
+            "amount": 2
+          },
+          {
+            "crop": "yam",
+            "amount": 2
+          },
+          {
+            "crop": "artichoke",
+            "amount": 2
+          },
+          {
+            "crop": "sunflower",
+            "amount": 2
+          },
+          {
+            "crop": "amaranth",
+            "amount": 1
+          },
+          {
+            "crop": "beet",
+            "amount": 1
+          },
+          {
+            "crop": "bok_choy",
+            "amount": 1
+          },
+          {
+            "crop": "wheat",
+            "amount": 1
+          }
+        ],
+        "68": [
+          {
+            "crop": "fairy_rose",
+            "amount": 2
+          },
+          {
+            "crop": "yam",
+            "amount": 2
+          },
+          {
+            "crop": "artichoke",
+            "amount": 1
+          },
+          {
+            "crop": "sunflower",
+            "amount": 1
+          },
+          {
+            "crop": "amaranth",
+            "amount": 1
+          },
+          {
+            "crop": "beet",
+            "amount": 1
+          },
+          {
+            "crop": "bok_choy",
+            "amount": 1
+          },
+          {
+            "crop": "wheat",
+            "amount": 1
+          }
+        ],
+        "69": [
+          {
+            "crop": "fairy_rose",
+            "amount": 2
+          },
+          {
+            "crop": "yam",
+            "amount": 2
+          },
+          {
+            "crop": "artichoke",
+            "amount": 1
+          },
+          {
+            "crop": "sunflower",
+            "amount": 1
+          },
+          {
+            "crop": "amaranth",
+            "amount": 1
+          },
+          {
+            "crop": "beet",
+            "amount": 1
+          },
+          {
+            "crop": "bok_choy",
+            "amount": 1
+          },
+          {
+            "crop": "wheat",
+            "amount": 1
+          }
+        ],
+        "70": [
+          {
+            "crop": "fairy_rose",
+            "amount": 2
+          },
+          {
+            "crop": "yam",
+            "amount": 1
+          },
+          {
+            "crop": "artichoke",
+            "amount": 1
+          },
+          {
+            "crop": "sunflower",
+            "amount": 1
+          },
+          {
+            "crop": "amaranth",
+            "amount": 1
+          },
+          {
+            "crop": "beet",
+            "amount": 1
+          },
+          {
+            "crop": "bok_choy",
+            "amount": 1
+          },
+          {
+            "crop": "wheat",
+            "amount": 1
+          }
+        ],
+        "71": [
+          {
+            "crop": "fairy_rose",
+            "amount": 1
+          },
+          {
+            "crop": "yam",
+            "amount": 1
+          },
+          {
+            "crop": "artichoke",
+            "amount": 1
+          },
+          {
+            "crop": "sunflower",
+            "amount": 1
+          },
+          {
+            "crop": "amaranth",
+            "amount": 1
+          },
+          {
+            "crop": "beet",
+            "amount": 1
+          },
+          {
+            "crop": "bok_choy",
+            "amount": 1
+          },
+          {
+            "crop": "wheat",
+            "amount": 1
+          }
+        ],
+        "72": [
+          {
+            "crop": "fairy_rose",
+            "amount": 1
+          },
+          {
+            "crop": "yam",
+            "amount": 1
+          },
+          {
+            "crop": "artichoke",
+            "amount": 1
+          },
+          {
+            "crop": "sunflower",
+            "amount": 1
+          },
+          {
+            "crop": "amaranth",
+            "amount": 1
+          },
+          {
+            "crop": "beet",
+            "amount": 1
+          },
+          {
+            "crop": "bok_choy",
+            "amount": 1
+          },
+          {
+            "crop": "wheat",
+            "amount": 1
+          }
+        ],
+        "73": [
+          {
+            "crop": "yam",
+            "amount": 1
+          },
+          {
+            "crop": "artichoke",
+            "amount": 1
+          },
+          {
+            "crop": "sunflower",
+            "amount": 1
+          },
+          {
+            "crop": "amaranth",
+            "amount": 1
+          },
+          {
+            "crop": "beet",
+            "amount": 1
+          },
+          {
+            "crop": "bok_choy",
+            "amount": 1
+          },
+          {
+            "crop": "wheat",
+            "amount": 1
+          }
+        ],
+        "74": [
+          {
+            "crop": "yam",
+            "amount": 1
+          },
+          {
+            "crop": "artichoke",
+            "amount": 1
+          },
+          {
+            "crop": "sunflower",
+            "amount": 1
+          },
+          {
+            "crop": "amaranth",
+            "amount": 1
+          },
+          {
+            "crop": "beet",
+            "amount": 1
+          },
+          {
+            "crop": "bok_choy",
+            "amount": 1
+          },
+          {
+            "crop": "wheat",
+            "amount": 1
+          }
+        ],
+        "75": [
+          {
+            "crop": "artichoke",
+            "amount": 1
+          },
+          {
+            "crop": "sunflower",
+            "amount": 1
+          },
+          {
+            "crop": "amaranth",
+            "amount": 1
+          },
+          {
+            "crop": "beet",
+            "amount": 1
+          },
+          {
+            "crop": "bok_choy",
+            "amount": 1
+          },
+          {
+            "crop": "wheat",
+            "amount": 1
+          }
+        ],
+        "76": [
+          {
+            "crop": "artichoke",
+            "amount": 1
+          },
+          {
+            "crop": "sunflower",
+            "amount": 1
+          },
+          {
+            "crop": "amaranth",
+            "amount": 1
+          },
+          {
+            "crop": "beet",
+            "amount": 1
+          },
+          {
+            "crop": "bok_choy",
+            "amount": 1
+          },
+          {
+            "crop": "wheat",
+            "amount": 1
+          }
+        ],
+        "77": [
+          {
+            "crop": "amaranth",
+            "amount": 1
+          },
+          {
+            "crop": "beet",
+            "amount": 1
+          },
+          {
+            "crop": "bok_choy",
+            "amount": 1
+          },
+          {
+            "crop": "wheat",
+            "amount": 1
+          }
+        ],
+        "78": [
+          {
+            "crop": "beet",
+            "amount": 1
+          },
+          {
+            "crop": "bok_choy",
+            "amount": 1
+          },
+          {
+            "crop": "wheat",
+            "amount": 1
+          }
+        ],
+        "79": [
+          {
+            "crop": "bok_choy",
+            "amount": 1
+          },
+          {
+            "crop": "wheat",
+            "amount": 1
+          }
+        ],
+        "80": [
+          {
+            "crop": "bok_choy",
+            "amount": 1
+          },
+          {
+            "crop": "wheat",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    null
+  ],
+  "version": "2"
+}

@@ -1,0 +1,148 @@
+{
+  "plans": [
+    {
+      "farm": {
+        "57": [
+          {
+            "crop": "amaranth",
+            "amount": 32
+          },
+          {
+            "crop": "artichoke",
+            "amount": 32
+          },
+          {
+            "crop": "beet",
+            "amount": 24
+          },
+          {
+            "crop": "bok_choy",
+            "amount": 16
+          },
+          {
+            "crop": "fairy_rose",
+            "amount": 48
+          },
+          {
+            "crop": "sunflower",
+            "amount": 32
+          },
+          {
+            "crop": "wheat",
+            "amount": 16
+          },
+          {
+            "crop": "yam",
+            "amount": 47
+          }
+        ],
+        "61": [
+          {
+            "crop": "bok_choy",
+            "amount": 16
+          },
+          {
+            "crop": "wheat",
+            "amount": 16
+          }
+        ],
+        "63": [
+          {
+            "crop": "beet",
+            "amount": 24
+          }
+        ],
+        "64": [
+          {
+            "crop": "amaranth",
+            "amount": 32
+          }
+        ],
+        "65": [
+          {
+            "crop": "artichoke",
+            "amount": 32
+          },
+          {
+            "crop": "bok_choy",
+            "amount": 16
+          },
+          {
+            "crop": "sunflower",
+            "amount": 32
+          },
+          {
+            "crop": "wheat",
+            "amount": 16
+          }
+        ],
+        "67": [
+          {
+            "crop": "yam",
+            "amount": 47
+          }
+        ],
+        "69": [
+          {
+            "crop": "beet",
+            "amount": 24
+          },
+          {
+            "crop": "bok_choy",
+            "amount": 16
+          },
+          {
+            "crop": "fairy_rose",
+            "amount": 48
+          },
+          {
+            "crop": "wheat",
+            "amount": 16
+          }
+        ],
+        "71": [
+          {
+            "crop": "amaranth",
+            "amount": 32
+          }
+        ],
+        "73": [
+          {
+            "crop": "artichoke",
+            "amount": 32
+          },
+          {
+            "crop": "bok_choy",
+            "amount": 16
+          },
+          {
+            "crop": "sunflower",
+            "amount": 32
+          },
+          {
+            "crop": "wheat",
+            "amount": 16
+          }
+        ],
+        "75": [
+          {
+            "crop": "beet",
+            "amount": 24
+          }
+        ],
+        "77": [
+          {
+            "crop": "bok_choy",
+            "amount": 16
+          },
+          {
+            "crop": "wheat",
+            "amount": 16
+          }
+        ]
+      }
+    },
+    null
+  ],
+  "version": "2"
+}
