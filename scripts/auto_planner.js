@@ -49,8 +49,17 @@ var ProfileDP = (function () {
      * Retorna array de Int32Array (uma por perfil).
      */
     function _gen(daysLeft, startIdx, growDays, n, counters, out) {
-        if (daysLeft === 0) {
-            out.push(new Int32Array(counters));
+        // Verifica se alguma cultura ainda cabe nos dias restantes
+        var anyFits = false;
+        for (var i = startIdx; i < n; i++) {
+            if (growDays[i] <= daysLeft) { anyFits = true; break; }
+        }
+        // Salva o perfil quando nenhuma cultura cabe mais (dias exatos OU sobra)
+        // Garante que ao menos uma cultura foi plantada (evita perfil vazio)
+        if (!anyFits) {
+            var hasAny = false;
+            for (var k = 0; k < n; k++) { if (counters[k] > 0) { hasAny = true; break; } }
+            if (hasAny) out.push(new Int32Array(counters));
             return;
         }
         for (var i = startIdx; i < n; i++) {
@@ -65,8 +74,8 @@ var ProfileDP = (function () {
 
     /**
      * @param {number[]} growDays  — duração de crescimento de cada cultura (dias)
-     * @param {number}   totalDays — dias disponíveis no campo (seasonEnd - startDay + 1)
-     * @returns {Int32Array[]}     — lista de perfis únicos
+     * @param {number}   totalDays — dias disponíveis no campo (seasonEnd - startDay)
+     * @returns {Int32Array[]}     — lista de perfis únicos (preenchem ATÉ totalDays dias)
      */
     function generate(growDays, totalDays) {
         var n        = growDays.length;
