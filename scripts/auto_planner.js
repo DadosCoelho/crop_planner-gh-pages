@@ -149,77 +149,119 @@ var ProfileAllocator = (function () {
 
 
 /* ============================================================
-   BUILD GRID
+   BUILD FULL GRID
    ============================================================
-   Dado o plano de alocação (alloc[profIdx] = nCampos),
-   constrói grid[campo][dia] = cropIndex (1-based) | 0 (vazio)
+   Constrói um único grid que contém TODOS os campos:
+     - Campos regrow primeiro: cor contínua do dia de plantio
+       até o último dia (a cultura fica plantada a temporada toda)
+     - Campos non-regrow depois: sequências de culturas encadeadas
+       geradas pelos perfis do DP
 
-   Dentro de cada campo, as culturas do perfil são ordenadas
-   pela duração (maior primeiro) para preencher os primeiros
-   dias com culturas longas e as curtas nos últimos slots —
-   visualmente mais limpo e matematicamente idêntico.
+   grid[campo][dia] = planDataIndex (1-based) | 0 (vazio)
+   O índice alinha com CROP_COLORS[i] e planData[i].
    ============================================================ */
-function _buildGrid(profiles, alloc, growDays, cropIds, seasonDays, startDayOffset) {
-    // startDayOffset = dias já passados antes de startDay (relativo ao início da temporada)
-    var totalFields = 0;
-    for (var j = 0; j < alloc.length; j++) totalFields += alloc[j];
+function _buildFullGrid(result, seasonDays, startOffset) {
+    var planData  = result.planData  || [];
+    var profiles  = result.profiles  || [];
+    var profAlloc = result.profAlloc || [];
+    var growNR    = result.growNR    || [];
+    var nrIds     = result.nonRegrowIds || [];
+    var nNR       = nrIds.length;
 
-    var nCrops = cropIds.length;
-    // grid: array de arrays (campo → dias → cropIndex 1-based | 0)
+    // Índice de cor: planData[i].id → i+1 (1-based para o grid)
+    var cropColorIdx = {};
+    planData.forEach(function (p, i) { cropColorIdx[p.id] = i + 1; });
+
+    // Conta campos físicos
+    var regrowFieldCount = 0;
+    planData.forEach(function (p) { if (p.isRegrow) regrowFieldCount += p.fields; });
+    var nrFieldCount = 0;
+    for (var j = 0; j < profAlloc.length; j++) nrFieldCount += profAlloc[j];
+    var totalFields = regrowFieldCount + nrFieldCount;
+
     var grid = [];
-    for (var f = 0; f < totalFields; f++) {
-        var row = new Uint8Array(seasonDays);
-        grid.push(row);
-    }
-
-    // Índices de culturas ordenados por grow decrescente (para ordenar sequência)
-    var sortedCropIdx = [];
-    for (var i = 0; i < nCrops; i++) sortedCropIdx.push(i);
-    sortedCropIdx.sort(function (a, b) { return growDays[b] - growDays[a]; });
+    for (var f = 0; f < totalFields; f++) grid.push(new Uint8Array(seasonDays));
 
     var fieldIdx = 0;
-    for (var j = 0; j < profiles.length; j++) {
-        if (alloc[j] === 0) continue;
-        var prof = profiles[j];
 
-        // Monta sequência de plantio: culturas mais longas primeiro
-        var seq = [];
-        sortedCropIdx.forEach(function (ci) {
-            for (var k = 0; k < prof[ci]; k++) seq.push(ci);
-        });
-
-        for (var fc = 0; fc < alloc[j]; fc++) {
-            var day = startDayOffset;
-            for (var s = 0; s < seq.length; s++) {
-                var ci  = seq[s];
-                var end = day + growDays[ci];
-                for (var d = day; d < end && d < seasonDays; d++) {
-                    grid[fieldIdx][d] = ci + 1;  // 1-based
-                }
-                day = end;
-            }
+    // ── Regrow: campo ocupado do startOffset até o fim da temporada ───────────
+    planData.forEach(function (p) {
+        if (!p.isRegrow) return;
+        var ci = cropColorIdx[p.id];
+        for (var f = 0; f < p.fields; f++) {
+            for (var d = startOffset; d < seasonDays; d++) grid[fieldIdx][d] = ci;
             fieldIdx++;
+        }
+    });
+
+    // ── Non-regrow: sequências de perfis encadeados ───────────────────────────
+    if (nNR > 0 && profiles.length > 0) {
+        var sortedIdx = [];
+        for (var i = 0; i < nNR; i++) sortedIdx.push(i);
+        sortedIdx.sort(function (a, b) { return growNR[b] - growNR[a]; });
+
+        for (var j = 0; j < profiles.length; j++) {
+            if (!profAlloc[j]) continue;
+            var prof = profiles[j];
+            var seq  = [];
+            sortedIdx.forEach(function (ci) {
+                for (var k = 0; k < prof[ci]; k++) seq.push(ci);
+            });
+            for (var fc = 0; fc < profAlloc[j]; fc++) {
+                var day = startOffset;
+                for (var s = 0; s < seq.length; s++) {
+                    var nrIdx = seq[s];
+                    var ci    = cropColorIdx[nrIds[nrIdx]];
+                    var end   = day + growNR[nrIdx];
+                    // Pinta até o dia de colheita inclusive (d <= end).
+                    // Para culturas encadeadas, o próximo cultivo sobrescreve a célula compartilhada.
+                    for (var d = day; d <= end && d < seasonDays; d++) grid[fieldIdx][d] = ci;
+                    day = end;
+                }
+                fieldIdx++;
+            }
         }
     }
 
-    return { grid: grid, totalFields: totalFields };
+    // ── Posições dos separadores verticais ───────────────────────────────────
+    // Um separador entre cada cultura regrow e entre o bloco regrow e non-regrow
+    var separators = [];
+    var acc = 0;
+    planData.forEach(function (p) {
+        if (!p.isRegrow) return;
+        acc += p.fields;
+        if (acc < totalFields) separators.push(acc);
+    });
+    // Separador entre bloco regrow e bloco non-regrow
+    if (regrowFieldCount > 0 && nrFieldCount > 0 &&
+        separators.indexOf(regrowFieldCount) === -1) {
+        separators.push(regrowFieldCount);
+    }
+
+    return {
+        grid:             grid,
+        totalFields:      totalFields,
+        regrowFieldCount: regrowFieldCount,
+        nrFieldCount:     nrFieldCount,
+        separators:       separators
+    };
 }
 
 
 /* ============================================================
    RENDER FIELD CHART (Canvas)
    ============================================================
-   colunas = campos (1..totalFields)
-   linhas  = dias da temporada (1..seasonLen)
-   cor sólida   = cultura no campo
-   #2a1f0e      = campo vazio
-   #0d0d0d      = dias anteriores a startDay
+   colunas = campos físicos (regrow primeiro, depois non-regrow)
+   linhas  = dias da temporada
+   cor sólida  = cultura crescendo no campo
+   #2a1f0e     = campo vazio (dia de colheita ou sem plantio)
+   #0d0d0d     = dias anteriores a startDay
    ============================================================ */
-function _renderFieldChart(gridData, cropIds, seasonDays, startDayOffset, planData, container) {
+function _renderFieldChart(gridData, seasonDays, startDayOffset, planData, container) {
     var grid        = gridData.grid;
     var totalFields = gridData.totalFields;
 
-    // Mapa cropIndex(1-based) → cor
+    // Mapa cropIndex(1-based) → cor  (alinha com planData[i] → i+1)
     var colorByCropIdx = ['#1a1208'];  // index 0 = vazio
     planData.forEach(function (p, i) {
         colorByCropIdx.push(CROP_COLORS[i % CROP_COLORS.length]);
@@ -269,19 +311,15 @@ function _renderFieldChart(gridData, cropIds, seasonDays, startDayOffset, planDa
         }
     }
 
-    // Separadores entre grupos de perfil
-    var acc = 0;
-    for (var j = 0; j < planData.length; j++) {
-        acc += planData[j].fields;
-        if (acc < totalFields) {
-            ctx.strokeStyle = 'rgba(255,255,255,0.2)';
-            ctx.lineWidth   = 1;
-            ctx.beginPath();
-            ctx.moveTo(labelW + acc * cellW, 0);
-            ctx.lineTo(labelW + acc * cellW, canvasH);
-            ctx.stroke();
-        }
-    }
+    // Separadores verticais entre blocos de culturas
+    (gridData.separators || []).forEach(function (sep) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        ctx.lineWidth   = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(labelW + sep * cellW, 0);
+        ctx.lineTo(labelW + sep * cellW, canvasH);
+        ctx.stroke();
+    });
 
     // ── Monta container ───────────────────────────────────────────────────────
     container.innerHTML = '';
@@ -362,7 +400,11 @@ var AutoPlannerEngine = (function () {
 
         var seasonStart = params.seasonStart;
         var seasonDays  = seasonEnd - seasonStart + 1;   // normalmente 28
-        var fieldDays   = seasonEnd - startDay + 1;       // dias disponíveis para plantar
+        // fieldDays = dias de CRESCIMENTO disponíveis.
+        // O último cultivo deve terminar EM seasonEnd, não após:
+        //   plantio na posição P, cresce G dias → colhe em P+G
+        //   para colher em ≤ seasonEnd: total growing days ≤ seasonEnd - startDay
+        var fieldDays   = seasonEnd - startDay;            // NÃO +1
 
         var n       = ids.length;
         var growArr = ids.map(function (id) { return cropMap[id].grow; });
@@ -456,14 +498,12 @@ var AutoPlannerEngine = (function () {
                     h += allocResult.alloc[j] * profiles[j][ni];
                 }
                 harvestsBy[id] = h;
-                // Campos: quantos campos têm pelo menos 1 plantio desta cultura
-                var f = nrFields;  // todos os campos non-regrow plantam a cultura pelo menos 1x por campo
-                // Para exibição na tabela: usa campos totais non-regrow
-                // (cada campo plantará esta cultura ao longo da temporada)
-                var cycles = h > 0 ? Math.round(h / nrFields * 10) / 10 : 0;
+                // No modo de perfis, cada campo planta sequências mistas.
+                // "Campos" = número de plantios desta cultura (= colheitas, pois 1 plantio = 1 colheita)
+                // "Ciclos" = 1 (cada plantio rende 1 colheita)
                 planData.push({ id: id, name: cropMap[id].name, crop: cropMap[id],
-                                isRegrow: false, fields: nrFields, cycles: cycles,
-                                harvests: h });
+                                isRegrow: false, fields: h, cycles: 1,
+                                harvests: h, profileMode: true });
             });
         }
 
@@ -511,19 +551,25 @@ var AutoPlannerEngine = (function () {
                 totalRevenue:     totalRevenue,
                 totalProfit:      totalRevenue - totalCost,
                 perCrop: planData.map(function (p) {
-                    var cd    = p.crop;
-                    var h     = harvestsBy[p.id] || 0;
-                    var usedF = allFieldsEq ? (allFieldsEq[p.id] || p.fields) : p.fields;
+                    var cd   = p.crop;
+                    var h    = harvestsBy[p.id] || 0;
+                    // Custo: regrow = 1 semente por campo físico
+                    //        non-regrow profile = 1 semente por plantio = h sementes
+                    //        non-regrow standalone = h sementes
+                    var usedF = allFieldsEq ? (allFieldsEq[p.id] || 0) : (p.isRegrow ? p.fields : 0);
                     var sc    = cd.regrow ? usedF : h;
                     var cost  = sc * cd.buy;
                     return {
-                        id: p.id, name: p.name, crop: cd,
-                        isRegrow: p.isRegrow,
-                        fields:   p.fields,
-                        cycles:   p.cycles,
-                        harvests: h,
-                        cost:     cost,
-                        profit:   h * cd.sell - cost
+                        id:          p.id,
+                        name:        p.name,
+                        crop:        cd,
+                        isRegrow:    p.isRegrow,
+                        profileMode: !!p.profileMode,
+                        fields:      p.fields,
+                        cycles:      p.cycles,
+                        harvests:    h,
+                        cost:        cost,
+                        profit:      h * cd.sell - cost
                     };
                 })
             }
@@ -673,9 +719,7 @@ var AutoPlanner = (function () {
             alert('Nenhuma cultura viável para este dia/temporada.'); return;
         }
 
-        // Aviso para dias tardios: DP pode ser lento para fieldDays grandes
-        var fieldDays = _state.season.end - _state.startDay + 1;
-        if (fieldDays > 28) fieldDays = 28;  // cap de segurança
+        // (fieldDays calculado pelo engine, este bloco apenas para comentário)
 
         var result = AutoPlannerEngine.solve({
             startDay:      _state.startDay,
@@ -692,38 +736,30 @@ var AutoPlanner = (function () {
 
         _state.engineResult = result;
 
-        // Monta grid para o gráfico (apenas non-regrow via perfis)
-        var gridData = null;
-        if (result.profiles && result.profiles.length > 0 && result.profAlloc) {
-            var startOffset = result.startDay - result.seasonStart;
-            gridData = _buildGrid(
-                result.profiles,
-                result.profAlloc,
-                result.growNR,
-                result.nonRegrowIds,
-                result.seasonDays,
-                startOffset
-            );
-        }
-        _state.gridData = gridData;
+        // Monta grid unificado (regrow + non-regrow)
+        var startOffset  = result.startDay - result.seasonStart;
+        _state.gridData  = _buildFullGrid(result, result.seasonDays, startOffset);
 
         _renderResult(result.summary, totalFields, budget, result);
     }
 
     /* ── Renderizar resultado ────────────────────────────────────────────── */
     function _renderResult(summary, maxFields, budget, result) {
+        var hasProfileMode = summary.perCrop.some(function (c) { return c.profileMode; });
+        var camposLabel    = hasProfileMode ? 'Plantios*' : 'Campos';
+
         var rows = summary.perCrop.map(function (c) {
             var cls  = c.profit >= 0 ? 'ap-pos' : 'ap-neg';
             var sign = c.profit >= 0 ? '+' : '';
             var tag  = c.isRegrow
                 ? ' <small style="opacity:.7">(regrow)</small>'
-                : '';
+                : (c.profileMode ? ' <small style="opacity:.7">(encadeado)</small>' : '');
             return '<tr>' +
                 '<td><img src="' + c.crop.get_image(false) +
                     '" width="20" style="image-rendering:pixelated;vertical-align:middle"/> ' +
                     c.name + tag + '</td>' +
                 '<td style="text-align:right">' + c.fields + '</td>' +
-                '<td style="text-align:right">' + (typeof c.cycles === 'number' ? (Number.isInteger(c.cycles) ? c.cycles : c.cycles.toFixed(1)) : c.cycles) + 'x</td>' +
+                '<td style="text-align:right">' + c.cycles + 'x</td>' +
                 '<td style="text-align:right">' + c.harvests + '</td>' +
                 '<td style="text-align:right">' + c.cost.toLocaleString() + 'g</td>' +
                 '<td style="text-align:right" class="' + cls + '">' +
@@ -731,11 +767,15 @@ var AutoPlanner = (function () {
                 '</tr>';
         }).join('');
 
+        var footNote = hasProfileMode
+            ? '<p class="ap-chart-stats" style="margin-top:8px">* <b>Plantios</b>: quantas vezes a cultura é plantada ao longo da temporada. Os ' + maxFields + ' campos físicos são compartilhados — cada campo planta sequências de culturas diferentes.</p>'
+            : '';
+
         document.getElementById('ap-result-table').innerHTML =
             '<table class="ap-table"><thead><tr>' +
-            '<th>Cultura</th><th>Campos</th><th>Ciclos</th>' +
+            '<th>Cultura</th><th>' + camposLabel + '</th><th>Ciclos</th>' +
             '<th>Colheitas</th><th>Custo</th><th>Lucro</th>' +
-            '</tr></thead><tbody>' + rows + '</tbody></table>';
+            '</tr></thead><tbody>' + rows + '</tbody></table>' + footNote;
 
         var tpCls    = summary.totalProfit >= 0 ? 'ap-pos' : 'ap-neg';
         var tpSign   = summary.totalProfit >= 0 ? '+' : '';
@@ -759,9 +799,7 @@ var AutoPlanner = (function () {
             var container = document.getElementById('ap-field-chart');
             if (container && gd) {
                 var startOffset = res.startDay - res.seasonStart;
-                _renderFieldChart(gd, res.nonRegrowIds, res.seasonDays, startOffset, res.planData, container);
-            } else if (container) {
-                container.innerHTML = '<p class="ap-no-crops" style="padding:8px">Gráfico disponível para culturas não-regrow.</p>';
+                _renderFieldChart(gd, res.seasonDays, startOffset, res.planData, container);
             }
         }, 80);
     }
@@ -774,25 +812,77 @@ var AutoPlanner = (function () {
         var p        = window.planner;
         var startDay = _state.startDay;
 
+        // ── Regrow: planta uma vez, a cultura rebrota sozinha ────────────────
         result.planData.forEach(function (c) {
-            // Para non-regrow compartilhados: usa nrFields como fields
-            var f = (c.isRegrow ? c.fields : result.profAlloc
-                ? result.nonRegrowIds.reduce(function (s, id, ni) {
-                    var h = 0;
-                    for (var j = 0; j < result.profiles.length; j++) h += result.profAlloc[j] * result.profiles[j][ni];
-                    return h;
-                  }, 0)
-                : c.fields)
-                || c.fields;
-
-            // Simplifica: usa c.fields como calculado pelo engine
-            var np = {
-                crop_id:  c.id,
-                amount:   c.fields,
-                get_data: function () { return { crop: c.id, amount: c.fields }; }
-            };
-            p.cyear.add_plan(np, startDay, !c.isRegrow);
+            if (!c.isRegrow) return;
+            (function (id, amt) {
+                var np = {
+                    crop_id:  id,
+                    amount:   amt,
+                    get_data: function () { return { crop: id, amount: amt }; }
+                };
+                p.cyear.add_plan(np, startDay, false);
+            }(c.id, c.fields));
         });
+
+        // ── Non-regrow: reconstrói os dias exatos de plantio por cultura ─────
+        // Usa a mesma sequência que _buildFullGrid para que o calendário
+        // reflita exatamente o que aparece no gráfico de campos.
+        var profiles  = result.profiles       || [];
+        var profAlloc = result.profAlloc      || [];
+        var growNR    = result.growNR         || [];
+        var nrIds     = result.nonRegrowIds   || [];
+        var nNR       = nrIds.length;
+
+        if (nNR > 0 && profiles.length > 0) {
+            // Mesma ordem de culturas usada na renderização do grid
+            var sortedIdx = [];
+            for (var i = 0; i < nNR; i++) sortedIdx.push(i);
+            sortedIdx.sort(function (a, b) { return growNR[b] - growNR[a]; });
+
+            // plantMap[cropId][dayAbsoluto] = totalCampos
+            var plantMap = {};
+            nrIds.forEach(function (id) { plantMap[id] = {}; });
+
+            for (var j = 0; j < profiles.length; j++) {
+                if (!profAlloc[j]) continue;
+                var prof  = profiles[j];
+                var count = profAlloc[j];
+
+                // Sequência do perfil: culturas mais longas primeiro
+                var seq = [];
+                sortedIdx.forEach(function (si) {
+                    for (var k = 0; k < prof[si]; k++) seq.push(si);
+                });
+
+                // Calcula o dia absoluto de cada plantio na sequência
+                var offset = 0;
+                for (var s = 0; s < seq.length; s++) {
+                    var nrIdx  = seq[s];
+                    var cropId = nrIds[nrIdx];
+                    var absDay = startDay + offset;
+                    plantMap[cropId][absDay] = (plantMap[cropId][absDay] || 0) + count;
+                    offset += growNR[nrIdx];
+                }
+            }
+
+            // Envia cada (cultura, dia, campos) para o calendário
+            nrIds.forEach(function (cropId) {
+                var days = Object.keys(plantMap[cropId])
+                    .map(Number)
+                    .sort(function (a, b) { return a - b; });
+                days.forEach(function (d) {
+                    (function (id, day, amt) {
+                        var np = {
+                            crop_id:  id,
+                            amount:   amt,
+                            get_data: function () { return { crop: id, amount: amt }; }
+                        };
+                        p.cyear.add_plan(np, day, false);
+                    }(cropId, d, plantMap[cropId][d]));
+                });
+            });
+        }
 
         try {
             angular.element(document.querySelector('[ng-controller]')).scope().$apply();
