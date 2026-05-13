@@ -232,6 +232,20 @@ function _buildFullGrid(result, seasonDays, startOffset) {
         }
     }
 
+    // ── Ordena colunas non-regrow para agrupar visualmente ───────────────────
+    // Compara colunas dia a dia (lexicográfico): campos com mesma cultura no
+    // mesmo período ficam adjacentes → eliminando o efeito "potato pulando".
+    if (nrFieldCount > 1) {
+        var nrCols = grid.splice(regrowFieldCount, nrFieldCount);
+        nrCols.sort(function (a, b) {
+            for (var d = 0; d < seasonDays; d++) {
+                if (a[d] !== b[d]) return a[d] - b[d];
+            }
+            return 0;
+        });
+        for (var fi = 0; fi < nrCols.length; fi++) grid.push(nrCols[fi]);
+    }
+
     // ── Posições dos separadores verticais ───────────────────────────────────
     // Um separador entre cada cultura regrow e entre o bloco regrow e non-regrow
     var separators = [];
