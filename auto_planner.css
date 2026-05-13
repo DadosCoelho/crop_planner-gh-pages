@@ -252,9 +252,68 @@
 }
 .ap-trigger-btn:hover { background: #ffd966; }
 
+/* ── Gráfico de Ocupação dos Campos ─────────────────────────── */
+.ap-chart-title {
+    color: #f5c842;
+    font-size: 1em;
+    margin: 18px 0 6px;
+}
+
+.ap-chart-container {
+    background: #1a1208;
+    border: 2px solid #a0845c;
+    border-radius: 8px;
+    padding: 10px 10px 6px;
+    overflow-x: auto;
+    margin-bottom: 12px;
+}
+
+.ap-chart-header {
+    font-size: 0.7em;
+    color: #b8860b;
+    margin-bottom: 4px;
+    font-family: 'Courier New', Courier, monospace;
+    white-space: nowrap;
+}
+
+/* Legenda do gráfico */
+.ap-chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin-top: 8px;
+}
+
+.ap-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.78em;
+    color: #c8a87a;
+    white-space: nowrap;
+}
+
+.ap-legend-swatch {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    flex-shrink: 0;
+}
+
+/* Estatísticas de ocupação abaixo do canvas */
+.ap-chart-stats {
+    font-size: 0.78em;
+    color: #c8a87a;
+    margin-top: 8px;
+    line-height: 1.6;
+}
+.ap-chart-stats b { color: #f0e6d0; }
+
 /* Responsive */
 @media (max-width: 520px) {
     .ap-modal { padding: 18px 14px; }
     .ap-slider-label { display: none; }
     .ap-summary { gap: 8px; }
+    .ap-chart-legend { gap: 6px 10px; }
 }
