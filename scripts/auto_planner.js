@@ -43,8 +43,13 @@ var AutoPlanner = (function () {
     // ── Open modal ────────────────────────────────────────────────────────────
     function open() {
         var p = window.planner;
+        if (!p || !p.cseason) return;
+
         _state.startDay = p.cdate;
         _state.season   = p.cseason;
+
+        // Fechar o modal Bootstrap do crop planner antes de abrir o overlay
+        try { $('#crop_planner').modal('hide'); } catch (e) { /* ignore */ }
 
         var relDay = _state.startDay - _state.season.start + 1;
         document.getElementById('ap-season-label').textContent = _state.season.name;
@@ -57,7 +62,10 @@ var AutoPlanner = (function () {
 
         _renderCropSelector();
 
-        document.getElementById('ap-modal-overlay').style.display = 'flex';
+        // Aguardar o modal Bootstrap fechar antes de exibir o overlay
+        setTimeout(function () {
+            document.getElementById('ap-modal-overlay').style.display = 'flex';
+        }, 350);
     }
 
     function close() {
@@ -96,8 +104,8 @@ var AutoPlanner = (function () {
     function updateSliderLabel(val) {
         _state.goalSlider = parseInt(val, 10);
         var labels = [
-            '📦 Somente estoque igual',
-            '📦 Prioridade: estoque',
+            '🌾 Somente colheitas iguais (sem desperdício)',
+            '🌾 Prioridade: colheitas iguais',
             '⚖️ Balanceado',
             '💰 Prioridade: lucro',
             '💰 Somente lucro máximo'
@@ -176,10 +184,34 @@ var AutoPlanner = (function () {
         var wEqual  = (100 - goal) / 100;
         var wProfit = goal / 100;
 
-        // Modo igual: dividir campos igualmente
-        var baseFields = Math.max(1, Math.floor(maxFields / crops.length));
+        // ── No-waste equal-harvest allocation ─────────────────────────────────
+        // Garante que fields_i * cycles_i ≈ T para todas as culturas.
+        // T = maxFields / Sum(1/cycles_i)
+        // Campos com menos colheitas por campo (cresce lento) recebem mais campos.
+        var sumInvCycles = crops.reduce(function (s, c) {
+            return s + 1 / c.cycles;
+        }, 0);
+        var T = sumInvCycles > 0 ? maxFields / sumInvCycles : maxFields / crops.length;
+
         var equalFields = {};
-        crops.forEach(function (c) { equalFields[c.id] = baseFields; });
+        crops.forEach(function (c) {
+            equalFields[c.id] = Math.max(1, Math.floor(T / c.cycles));
+        });
+
+        // Distribuir campos restantes: adicionar ao crop com menor total de colheitas
+        var usedFields = Object.keys(equalFields).reduce(function (s, k) {
+            return s + equalFields[k];
+        }, 0);
+        var remaining = maxFields - usedFields;
+        var guard = 0;
+        while (remaining > 0 && guard++ < crops.length * 4) {
+            var minCrop = crops.reduce(function (best, c) {
+                return (equalFields[c.id] * c.cycles) < (equalFields[best.id] * best.cycles)
+                    ? c : best;
+            }, crops[0]);
+            equalFields[minCrop.id]++;
+            remaining--;
+        }
 
         // Modo lucro: proporcional ao profitRate
         var totalRate = crops.reduce(function (s, c) {

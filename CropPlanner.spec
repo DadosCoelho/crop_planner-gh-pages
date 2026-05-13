@@ -7,6 +7,7 @@ a = Analysis(
     datas=[
         ('index.html', '.'),
         ('style.css', '.'),
+        ('auto_planner.css', '.'),
         ('config.json', '.'),
         ('favicon.ico', '.'),
         ('scripts', 'scripts'),
