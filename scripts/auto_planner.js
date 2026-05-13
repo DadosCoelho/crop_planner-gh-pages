@@ -100,25 +100,33 @@ var ProfileDP = (function () {
 var ProfileAllocator = (function () {
     'use strict';
 
-    function allocate(profiles, nCrops, nFields) {
-        var nProfiles = profiles.length;
-        var alloc     = new Int32Array(nProfiles);  // quantos campos por perfil
-        var harvests  = new Int32Array(nCrops);     // colheitas totais por cultura
+    /**
+     * @param profiles   - Int32Array[] gerado pelo ProfileDP
+     * @param nCrops     - número de culturas non-regrow
+     * @param nFields    - campos a alocar
+     * @param goal       - 0 = equalizar colheitas, 100 = maximizar lucro
+     * @param sellPrices - Array[nCrops] com preço de venda de cada cultura
+     */
+    function allocate(profiles, nCrops, nFields, goal, sellPrices) {
+        var wEq = (100 - goal) / 100;   // peso equidade (0..1)
+        var wPf = goal / 100;           // peso lucro   (0..1)
 
-        // Pre-calcula soma de colheitas de cada perfil (para rapidez)
-        var profSums = profiles.map(function (p) {
-            var s = 0;
-            for (var i = 0; i < nCrops; i++) s += p[i];
-            return s;
-        });
+        // Normaliza preços para que a escala de lucro seja comparável à variância
+        var maxSell = 0;
+        for (var i = 0; i < nCrops; i++) if (sellPrices[i] > maxSell) maxSell = sellPrices[i];
+        var normSell = sellPrices.map(function (s) { return maxSell > 0 ? s / maxSell : 1; });
+
+        var nProfiles = profiles.length;
+        var alloc     = new Int32Array(nProfiles);
+        var harvests  = new Int32Array(nCrops);
 
         for (var f = 0; f < nFields; f++) {
-            // Escolhe o perfil que, ao ser adicionado, minimiza variância
             var bestProf = -1, bestScore = Infinity;
 
             for (var j = 0; j < nProfiles; j++) {
                 var p = profiles[j];
-                // Simula adicionar perfil j: calcula variância das colheitas resultantes
+
+                // ── Componente 1: variância das colheitas (minimizar = equidade) ──
                 var sum = 0, sumSq = 0;
                 for (var i = 0; i < nCrops; i++) {
                     var h = harvests[i] + p[i];
@@ -127,18 +135,19 @@ var ProfileAllocator = (function () {
                 }
                 var mean     = sum / nCrops;
                 var variance = sumSq / nCrops - mean * mean;
-                // Desempate: prefere o perfil com mais colheitas totais
-                var score = variance - profSums[j] * 1e-9;
-                if (score < bestScore) {
-                    bestScore = score;
-                    bestProf  = j;
-                }
+
+                // ── Componente 2: receita do perfil (maximizar = lucro) ──────────
+                var revenue = 0;
+                for (var i = 0; i < nCrops; i++) revenue += p[i] * normSell[i];
+                // Inverte para que scores menores = melhor (consistente com min-search)
+                var profitScore = nCrops > 0 ? -revenue / nCrops : 0;
+
+                var score = wEq * variance + wPf * profitScore;
+                if (score < bestScore) { bestScore = score; bestProf = j; }
             }
 
             alloc[bestProf]++;
-            for (var i = 0; i < nCrops; i++) {
-                harvests[i] += profiles[bestProf][i];
-            }
+            for (var i = 0; i < nCrops; i++) harvests[i] += profiles[bestProf][i];
         }
 
         return { alloc: alloc, harvests: harvests };
@@ -434,99 +443,101 @@ var AutoPlannerEngine = (function () {
             profiles = ProfileDP.generate(growNR, fieldDays);
         }
 
-        /* ----- Decide quantos campos são regrow vs. non-regrow ------------ */
-        // No-waste formula para a proporção (slider=0 → iguais)
-        var wEq = (100 - goalSlider) / 100;
-        var wPf = goalSlider / 100;
+        /* ----- Helper: faz split + alocação + planData + stats para N campos -- */
+        function _doAlloc(effTotal) {
+            var afe = {};
 
-        // Colheitas/campo: regrow via ciclos, non-regrow via perfil médio
-        // Para split inicial, trata non-regrow como um grupo uniforme
-        var allCyclesEq, allFieldsEq = {};
+            if (nonRegrowIds.length === 0) {
+                // Só regrow
+                var sumInvR = regrowIds.reduce(function (s, id) { return s + 1 / cyclesById[id]; }, 0);
+                var T_R     = sumInvR > 0 ? effTotal / sumInvR : effTotal / regrowIds.length;
+                regrowIds.forEach(function (id) { afe[id] = Math.max(1, Math.floor(T_R / cyclesById[id])); });
+                _scaleToTotal(afe, regrowIds, effTotal);
+            } else if (regrowIds.length === 0) {
+                afe = null;  // 100% para DP
+            } else {
+                // Mix regrow + non-regrow
+                var sumInvM = ids.reduce(function (s, id) { return s + 1 / cyclesById[id]; }, 0);
+                var T_M     = sumInvM > 0 ? effTotal / sumInvM : effTotal / n;
+                ids.forEach(function (id) { afe[id] = Math.max(1, Math.floor(T_M / cyclesById[id])); });
+                _scaleToTotal(afe, ids, effTotal);
+            }
 
-        if (nonRegrowIds.length === 0) {
-            // Só regrow: no-waste clássico
-            ids.forEach(function (id) { allFieldsEq[id] = 0; });
-            var sumInv = regrowIds.reduce(function (s, id) { return s + 1 / cyclesById[id]; }, 0);
-            var T_eq   = sumInv > 0 ? totalFields / sumInv : totalFields / regrowIds.length;
+            var nrf = (afe === null)
+                ? effTotal
+                : nonRegrowIds.reduce(function (s, id) { return s + (afe[id] || 0); }, 0);
+
+            var ar = null;
+            if (nNR > 0 && profiles.length > 0 && nrf > 0) {
+                var nrSell = nonRegrowIds.map(function (id) { return cropMap[id].sell || 0; });
+                ar = ProfileAllocator.allocate(profiles, nNR, nrf, goalSlider, nrSell);
+            }
+
+            // planData
+            var pd = [], hBy = {};
             regrowIds.forEach(function (id) {
-                allFieldsEq[id] = Math.max(1, Math.floor(T_eq / cyclesById[id]));
+                var f = afe ? (afe[id] || 0) : 0;
+                if (f <= 0) return;
+                var c = cyclesById[id];
+                hBy[id] = f * c;
+                pd.push({ id: id, name: cropMap[id].name, crop: cropMap[id],
+                          isRegrow: true, fields: f, cycles: c });
             });
-            _scaleToTotal(allFieldsEq, regrowIds, totalFields);
-        } else if (regrowIds.length === 0) {
-            // Só non-regrow: 100% para DP
-            allFieldsEq = null;
-        } else {
-            // Mix: usa no-waste para split
-            var sumInvAll = ids.reduce(function (s, id) { return s + 1 / cyclesById[id]; }, 0);
-            var T_eq_all  = sumInvAll > 0 ? totalFields / sumInvAll : totalFields / n;
+            if (ar) {
+                nonRegrowIds.forEach(function (id, ni) {
+                    var h = 0;
+                    for (var j = 0; j < profiles.length; j++) h += ar.alloc[j] * profiles[j][ni];
+                    hBy[id] = h;
+                    pd.push({ id: id, name: cropMap[id].name, crop: cropMap[id],
+                              isRegrow: false, fields: h, cycles: 1,
+                              harvests: h, profileMode: true });
+                });
+            }
+
+            // stats
+            var tc = 0, tr = 0;
             ids.forEach(function (id) {
-                allFieldsEq[id] = Math.max(1, Math.floor(T_eq_all / cyclesById[id]));
+                var cd = cropMap[id];
+                var h  = hBy[id] || 0;
+                var usedF = afe ? (afe[id] || 0) : nrf;
+                var sc    = cd.regrow ? usedF : h;
+                tc += sc * cd.buy;
+                tr += h  * cd.sell;
             });
-            _scaleToTotal(allFieldsEq, ids, totalFields);
+
+            var tfu = pd.length > 0
+                ? (regrowIds.reduce(function (s, id) { return s + (afe ? (afe[id] || 0) : 0); }, 0) + nrf)
+                : 0;
+
+            return { afe: afe, nrFields: nrf, ar: ar, planData: pd,
+                     harvestsBy: hBy, totalCost: tc, totalRevenue: tr, totalFieldsUsed: tfu };
         }
 
-        /* ----- Alocação dos perfis para non-regrow ------------------------ */
-        var nrFields = (allFieldsEq === null)
-            ? totalFields
-            : nonRegrowIds.reduce(function (s, id) { return s + allFieldsEq[id]; }, 0);
+        /* ----- Primeira alocação ------------------------------------------ */
+        var R = _doAlloc(totalFields);
 
-        var allocResult = null;
-        if (nNR > 0 && profiles.length > 0 && nrFields > 0) {
-            allocResult = ProfileAllocator.allocate(profiles, nNR, nrFields);
-            profFields  = allocResult.alloc;
+        /* ----- Restrição de orçamento ------------------------------------- */
+        // Se o custo total excede o budget, escala proporcionalmente o número
+        // de campos (custos são lineares em totalFields) e refaz a alocação.
+        if (isFinite(budget) && R.totalCost > budget && R.totalCost > 0) {
+            var scaledTotal = Math.max(ids.length,
+                                       Math.floor(totalFields * budget / R.totalCost));
+            R = _doAlloc(scaledTotal);
         }
 
-        /* ----- Constrói planData ------------------------------------------ */
-        var planData    = [];
-        var harvestsBy  = {};
+        var allFieldsEq      = R.afe;
+        var nrFields         = R.nrFields;
+        var allocResult      = R.ar;
+        var planData         = R.planData;
+        var harvestsBy       = R.harvestsBy;
+        var totalCost        = R.totalCost;
+        var totalRevenue     = R.totalRevenue;
+        var totalFieldsUsed  = R.totalFieldsUsed;
+        profFields           = allocResult ? allocResult.alloc : null;
 
-        // Regrow entries
-        regrowIds.forEach(function (id) {
-            var f = allFieldsEq[id] || 0;
-            if (f <= 0) return;
-            var c = cyclesById[id];
-            harvestsBy[id] = f * c;
-            planData.push({ id: id, name: cropMap[id].name, crop: cropMap[id],
-                            isRegrow: true, fields: f, cycles: c });
-        });
-
-        // Non-regrow entries: colheitas = sum(alloc[j] * prof[j][i]) para cada cultura i
-        if (allocResult) {
-            nonRegrowIds.forEach(function (id, ni) {
-                var h = 0;
-                for (var j = 0; j < profiles.length; j++) {
-                    h += allocResult.alloc[j] * profiles[j][ni];
-                }
-                harvestsBy[id] = h;
-                // No modo de perfis, cada campo planta sequências mistas.
-                // "Campos" = número de plantios desta cultura (= colheitas, pois 1 plantio = 1 colheita)
-                // "Ciclos" = 1 (cada plantio rende 1 colheita)
-                planData.push({ id: id, name: cropMap[id].name, crop: cropMap[id],
-                                isRegrow: false, fields: h, cycles: 1,
-                                harvests: h, profileMode: true });
-            });
-        }
-
-        /* ----- Estatísticas ----------------------------------------------- */
         var hVals = ids.map(function (id) { return harvestsBy[id] || 0; });
-        var minH  = Math.min.apply(null, hVals);
-        var maxH  = Math.max.apply(null, hVals);
-
-        var totalCost = 0, totalRevenue = 0;
-        ids.forEach(function (id) {
-            var cd = cropMap[id];
-            var h  = harvestsBy[id] || 0;
-            // Custo: para non-regrow = 1 semente por plantio = h sementes
-            //        para regrow = 1 semente por campo
-            var usedF  = allFieldsEq ? (allFieldsEq[id] || 0) : nrFields;
-            var scount = cd.regrow ? usedF : h;
-            totalCost    += scount * cd.buy;
-            totalRevenue += h * cd.sell;
-        });
-
-        var totalFieldsUsed = planData.length > 0
-            ? (regrowIds.reduce(function (s, id) { return s + (allFieldsEq[id] || 0); }, 0) + nrFields)
-            : 0;
+        var minH  = hVals.length ? Math.min.apply(null, hVals) : 0;
+        var maxH  = hVals.length ? Math.max.apply(null, hVals) : 0;
 
         return {
             success:     true,
@@ -553,9 +564,6 @@ var AutoPlannerEngine = (function () {
                 perCrop: planData.map(function (p) {
                     var cd   = p.crop;
                     var h    = harvestsBy[p.id] || 0;
-                    // Custo: regrow = 1 semente por campo físico
-                    //        non-regrow profile = 1 semente por plantio = h sementes
-                    //        non-regrow standalone = h sementes
                     var usedF = allFieldsEq ? (allFieldsEq[p.id] || 0) : (p.isRegrow ? p.fields : 0);
                     var sc    = cd.regrow ? usedF : h;
                     var cost  = sc * cd.buy;
