@@ -2,9 +2,26 @@
 
 A tool for planning crop schedules in the Stardew Valley game.
 
-#### **<a href="http://exnil.github.io/crop_planner/">Live version on github.io</a>**
+Originally created by **[exnil](https://github.com/exnil)**. This fork adds the **Auto Planner** feature and other improvements by **[Reinaldo Coelho (DadosCoelho)](https://github.com/DadosCoelho)**.
 
-<a href="https://www.reddit.com/r/StardewValley/comments/55puw1/crop_planner_v2_released_multiple_years_importing/" target="_blank">Reddit thread</a>
+#### **<a href="http://exnil.github.io/crop_planner/">Live version (original) on github.io</a>**
+
+<a href="https://www.reddit.com/r/StardewValley/comments/55puw1/crop_planner_v2_released_multiple_years_importing/" target="_blank">Reddit thread (original)</a>
+
+---
+
+### Novidades neste fork
+
+* **Auto Planner** — alocação automática de culturas por campo com base em:
+  * Dias disponíveis a partir do dia de início selecionado
+  * Orçamento inicial (opcional; vazio = infinito)
+  * Objetivo do plano: de *colheitas iguais* até *lucro puro* (slider)
+  * Suporte a culturas com re-crescimento (*regrow*) e ciclo único
+  * Geração de perfis de campo via programação dinâmica
+  * Visualização de campos×dias em canvas pixel-art
+  * Tabela de resultado com campos, ciclos, colheitas, custo e lucro
+* Cálculo de perfis tolerante a dias incompletos ao final da temporada
+  (funciona mesmo quando plantado a partir do dia 19 ou qualquer dia)
 
 ---
 
@@ -87,3 +104,11 @@ Corn takes 14 days to grow after the day it is planted. In Spring and Fall, it i
 ---
 
 <i>All copyrighted content (images, textures, etc.) belong to their respective owners (ConcernedApe / Stardew Valley) and are not included under the MIT license of this project.</i>
+
+---
+
+### Credits
+
+* **Original planner** — [exnil](https://github.com/exnil) (MIT License © 2016)
+* **Auto Planner & fork improvements** — [Reinaldo Coelho / DadosCoelho](https://github.com/DadosCoelho) (© 2024–2026)
+* Crop data sourced from Stardew Valley game files via [XNBNode by Draivin](https://github.com/Draivin/XNBNode)
